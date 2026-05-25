@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Euro Digital — Guia</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --white: #ffffff;
+    --surface2: #eef1f7;
+    --ecb-blue: #003f8a;
+    --ecb-blue-light: #e8f0fb;
+    --ecb-gold: #b8860b;
+    --accent: #1a5fbf;
+    --accent2: #0e8a6e;
+    --danger: #c0392b;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --border: #d1d9e6;
+    --border-light: #e8edf5;
+    --radius: 14px;
+    --nav-h: 68px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* ── SPLASH ── */
+  #splash {
+    position: fixed; inset: 0; z-index: 999;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #003f8a 0%, #1a5fbf 55%, #0e8a6e 100%);
+    padding: 2rem 1.8rem;
+    text-align: center;
+  }
+
+  .splash-euro {
+    font-family: 'Syne', sans-serif;
+    font-size: 6rem; font-weight: 800;
+    color: rgba(255,255,255,0.12);
+    line-height: 1; margin-bottom: -0.5rem;
+    animation: float 5s ease-in-out infinite;
+  }
+
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .splash-tag {
+    font-size: 0.68rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: rgba(255,255,255,0.65);
+    margin-bottom: 0.6rem;
+  }
+
+  .splash-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem; font-weight: 800;
+    color: #fff; line-height: 1.05; margin-bottom: 0.8rem;
+  }
+  .splash-title em { color: #ffd166; font-style: normal; }
+
+  .splash-sub {
+    color: rgba(255,255,255,0.78); font-size: 0.88rem;
+    line-height: 1.7; margin-bottom: 2.2rem; max-width: 320px;
+  }
+
+  .splash-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: #fff; color: var(--ecb-blue);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    padding: 0.95rem 2rem; border-radius: 50px; border: none; cursor: pointer;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.22);
+    transition: transform 0.15s;
+  }
+  .splash-btn:active { transform: scale(0.96); }
+  .splash-btn svg { transition: transform 0.2s; }
+  .splash-btn:active svg { transform: translateX(3px); }
+
+  /* ── APP SHELL ── */
+  #app { display: none; height: 100vh; display: none; flex-direction: column; }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.2rem;
+    height: 54px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .top-bar-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1rem; color: var(--ecb-blue);
+  }
+
+  .top-bar-back {
+    display: flex; align-items: center; gap: 0.3rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text-muted); border-radius: 8px;
+    padding: 0.35rem 0.8rem; font-size: 0.8rem; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .top-bar-right { font-size: 0.7rem; color: var(--text-muted); }
+
+  /* ── SCROLL AREA ── */
+  .scroll-area {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(var(--nav-h) + 1rem);
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; padding: 1.2rem 1rem; }
+  .screen.active { display: block; }
+
+  /* ── HOME ── */
+  .home-hero {
+    background: linear-gradient(135deg, var(--ecb-blue) 0%, #1a5fbf 100%);
+    border-radius: var(--radius); padding: 1.5rem;
+    color: #fff; margin-bottom: 1.2rem;
+    position: relative; overflow: hidden;
+  }
+  .home-hero::after {
+    content: '€'; position: absolute; right: 0.8rem; top: -0.5rem;
+    font-family: 'Syne', sans-serif; font-size: 5.5rem; font-weight: 800;
+    color: rgba(255,255,255,0.08); line-height: 1; pointer-events: none;
+  }
+  .hero-label {
+    font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.6); margin-bottom: 0.4rem;
+  }
+  .hero-h1 {
+    font-family: 'Syne', sans-serif; font-size: 1.45rem; font-weight: 800;
+    line-height: 1.2; margin-bottom: 0.5rem;
+  }
+  .hero-desc { font-size: 0.82rem; color: rgba(255,255,255,0.8); line-height: 1.65; }
+
+  /* STATS */
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.7rem; margin-bottom: 1.2rem;
+  }
+  .stat-pill {
+    background: var(--white); border-radius: var(--radius);
+    padding: 1rem 1.1rem; border: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800;
+    color: var(--accent); display: block; margin-bottom: 0.15rem;
+  }
+  .stat-label { font-size: 0.73rem; color: var(--text-muted); line-height: 1.4; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 0.63rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 0.8rem; font-weight: 600;
+    padding: 0 0.2rem;
+  }
+
+  /* CARDS */
+  .cards-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+  .card {
+    background: var(--white); border-radius: var(--radius);
+    border: 1px solid var(--border); cursor: pointer;
+    transition: transform 0.14s, box-shadow 0.14s;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1.1rem 1.2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px; background: var(--card-accent, var(--accent));
+  }
+  .card:active { transform: scale(0.98); box-shadow: none; }
+
+  .card-icon { font-size: 1.7rem; flex-shrink: 0; }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700;
+    color: var(--text); margin-bottom: 0.2rem; line-height: 1.3;
+  }
+  .card-sub { font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; }
+  .card-arrow { color: var(--border); font-size: 1rem; flex-shrink: 0; }
+
+  /* ── DETAIL ── */
+  .detail-header {
+    background: linear-gradient(135deg, var(--ecb-blue) 0%, #1a5fbf 100%);
+    border-radius: var(--radius); padding: 1.4rem 1.3rem;
+    color: #fff; margin-bottom: 1rem;
+  }
+  .detail-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+  .detail-title { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.25rem; }
+  .detail-intro { font-size: 0.82rem; color: rgba(255,255,255,0.75); font-style: italic; }
+
+  .detail-sections { display: flex; flex-direction: column; gap: 0.8rem; }
+
+  .detail-section {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .detail-section h3 {
+    font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+    color: var(--ecb-blue); margin-bottom: 0.8rem;
+    padding-bottom: 0.6rem; border-bottom: 2px solid var(--ecb-blue-light);
+  }
+  .detail-section p {
+    font-size: 0.855rem; line-height: 1.8; color: var(--text-muted); margin-bottom: 0.5rem;
+  }
+  .detail-section p strong { color: var(--text); }
+
+  .highlight-box {
+    background: var(--ecb-blue-light); border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0; padding: 0.85rem 1rem; margin: 0.7rem 0;
+  }
+  .highlight-box p {
+    font-size: 0.83rem; color: var(--ecb-blue); font-weight: 500; margin: 0; line-height: 1.6;
+  }
+
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .tag {
+    background: var(--ecb-blue-light); color: var(--accent);
+    font-size: 0.72rem; padding: 0.28rem 0.7rem; border-radius: 50px;
+    border: 1px solid rgba(26,95,191,0.2); font-weight: 500;
+  }
+  .tag.green { background: #e6f9f4; color: var(--accent2); border-color: rgba(14,138,110,0.2); }
+  .tag.red { background: #fdecea; color: var(--danger); border-color: rgba(192,57,43,0.2); }
+
+  /* PRO/CON */
+  .pro-con-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 0.7rem; }
+  .pro-box, .con-box { background: var(--surface2); border-radius: 10px; padding: 0.9rem; }
+  .pro-box { border-top: 3px solid var(--accent2); }
+  .con-box { border-top: 3px solid var(--danger); }
+  .pc-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .pro-box .pc-label { color: var(--accent2); }
+  .con-box .pc-label { color: var(--danger); }
+  .pro-box li, .con-box li {
+    font-size: 0.76rem; color: var(--text-muted); line-height: 1.55;
+    list-style: none; padding-left: 1rem; position: relative; margin-bottom: 0.25rem;
+  }
+  .pro-box li::before { content: '✓'; position: absolute; left: 0; color: var(--accent2); font-weight: 700; }
+  .con-box li::before { content: '✗'; position: absolute; left: 0; color: var(--danger); font-weight: 700; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 1.4rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0.35rem; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 2px;
+  }
+  .timeline-item { position: relative; margin-bottom: 1rem; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -1.1rem; top: 0.3rem;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--white); box-shadow: 0 0 0 2px var(--accent);
+  }
+  .timeline-date {
+    font-family: 'Syne', sans-serif; font-size: 0.7rem; font-weight: 700;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.15rem;
+  }
+  .timeline-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* RISK METER */
+  .risk-meter {
+    background: var(--surface2); border-radius: 10px;
+    padding: 0.8rem 0.9rem; margin-bottom: 0.55rem; border: 1px solid var(--border-light);
+  }
+  .risk-label-row { display: flex; justify-content: space-between; margin-bottom: 0.45rem; }
+  .risk-name { font-size: 0.8rem; color: var(--text); font-weight: 500; }
+  .risk-level { font-size: 0.72rem; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .risk-bar-bg { height: 6px; background: var(--border); border-radius: 6px; overflow: hidden; }
+  .risk-bar-fill { height: 100%; border-radius: 6px; transition: width 1s ease; }
+
+  /* ── QUIZ ── */
+  .quiz-meta {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;
+  }
+  .quiz-meta-label { font-size: 0.78rem; color: var(--text-muted); }
+  .quiz-meta-score { font-size: 0.78rem; color: var(--accent2); font-weight: 600; }
+
+  .progress-bar { height: 5px; background: var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 1.2rem; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 5px; transition: width 0.4s ease; }
+
+  .quiz-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 1.4rem; border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .quiz-q {
+    font-family: 'Syne', sans-serif; font-size: 0.97rem; font-weight: 700;
+    color: var(--text); margin-bottom: 1.2rem; line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.55rem; }
+  .quiz-opt {
+    background: var(--surface2); border: 2px solid var(--border);
+    border-radius: 10px; padding: 0.8rem 1rem;
+    font-size: 0.86rem; cursor: pointer; transition: all 0.12s;
+    color: var(--text); text-align: left; width: 100%;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .quiz-opt:active:not(:disabled) { background: var(--ecb-blue-light); border-color: var(--accent); }
+  .quiz-opt.correct { background: #e6f9f4; border-color: var(--accent2); color: #0a6b54; font-weight: 600; }
+  .quiz-opt.wrong { background: #fdecea; border-color: var(--danger); color: var(--danger); }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-feedback {
+    margin-top: 0.9rem; font-size: 0.83rem; padding: 0.75rem 0.9rem;
+    border-radius: 9px; display: none; line-height: 1.55;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #e6f9f4; color: #0a6b54; border: 1px solid rgba(14,138,110,0.2); }
+  .quiz-feedback.fail { background: #fdecea; color: var(--danger); border: 1px solid rgba(192,57,43,0.2); }
+
+  .quiz-next-btn {
+    margin-top: 0.9rem; background: var(--accent); color: #fff;
+    border: none; border-radius: 9px; padding: 0.8rem 1.4rem;
+    font-size: 0.88rem; font-family: 'Syne', sans-serif; font-weight: 700;
+    cursor: pointer; display: none; width: 100%;
+  }
+  .quiz-next-btn.show { display: block; }
+  .quiz-next-btn:active { background: var(--ecb-blue); }
+
+  /* ── GLOSSARY ── */
+  .glossary-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .glossary-item {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem 1.1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .glossary-term {
+    font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700;
+    color: var(--accent); margin-bottom: 0.3rem;
+  }
+  .glossary-def { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 1.2rem; }
+  .page-header h2 {
+    font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800;
+    color: var(--text); margin-bottom: 0.2rem;
+  }
+  .page-header p { font-size: 0.82rem; color: var(--text-muted); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    height: var(--nav-h); background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: stretch;
+    flex-shrink: 0;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.2rem; cursor: pointer;
+    border: none; background: none;
+    color: #9ca3af; transition: color 0.15s;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-item.active { color: var(--accent); }
+
+  .nav-item svg { width: 22px; height: 22px; }
+
+  .nav-label {
+    font-size: 0.6rem; font-family: 'Syne', sans-serif;
+    font-weight: 600; letter-spacing: 0.04em;
+  }
+
+  .nav-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--accent); opacity: 0; transition: opacity 0.15s;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  /* ANIM */
+  .fade-in { opacity: 0; transform: translateY(10px); animation: fadeUp 0.3s forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-euro">€</div>
+  <div class="splash-tag">Universidade de Évora · MPP · 2025</div>
+  <h1 class="splash-title">Euro<br><em>Digital</em></h1>
+  <p class="splash-sub">Guia interativo do artigo académico sobre Inovação, Soberania e o Futuro Monetário Europeu.</p>
+  <button class="splash-btn" onclick="launchApp()">
+    Explorar o Guia
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </button>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;height:100vh;display:none;flex-direction:column">
+
+  <!-- TOP BAR -->
+  <div class="top-bar" id="top-bar">
+    <div class="top-bar-title" id="top-title">€ Euro Digital</div>
+    <div id="top-right" class="top-bar-right">Guia</div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="scroll-area">
+
+    <!-- HOME -->
+    <div id="screen-home" class="screen active">
+      <div class="home-hero fade-in">
+        <div class="hero-label">Paper Académico · Évora · 2025</div>
+        <h2 class="hero-h1">O que é o Euro Digital?</h2>
+        <p class="hero-desc">Uma CBDC emitida pelo BCE para complementar o dinheiro físico e preservar a soberania monetária europeia. Implementação prevista para 2029–2030.</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill fade-in" style="animation-delay:.05s">
+          <span class="stat-num">2029</span>
+          <span class="stat-label">Implementação plena</span>
+        </div>
+        <div class="stat-pill fade-in" style="animation-delay:.1s">
+          <span class="stat-num">64%</span>
+          <span class="stat-label">Consumidores tech-savvy</span>
+        </div>
+        <div class="stat-pill fade-in" style="animation-delay:.15s">
+          <span class="stat-num">16%</span>
+          <span class="stat-label">Sem conta bancária</span>
+        </div>
+        <div class="stat-pill fade-in" style="animation-delay:.2s">
+          <span class="stat-num">€5k</span>
+          <span class="stat-label">Limite de detenção</span>
+        </div>
+      </div>
+
+      <div class="section-label">Explorar temas do artigo</div>
+      <div class="cards-list">
+        <div class="card fade-in" style="--card-accent:#1a5fbf;animation-delay:.1s" onclick="openDetail('intro')">
+          <span class="card-icon">🏛️</span>
+          <div class="card-body">
+            <div class="card-title">Enquadramento Institucional</div>
+            <div class="card-sub">BCE, objetivos e modelo híbrido de dois níveis</div>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card fade-in" style="--card-accent:#b8860b;animation-delay:.15s" onclick="openDetail('inovacao')">
+          <span class="card-icon">💡</span>
+          <div class="card-body">
+            <div class="card-title">Atitude Inovadora</div>
+            <div class="card-sub">Schumpeter, destruição criativa e inovação sistémica</div>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card fade-in" style="--card-accent:#0e8a6e;animation-delay:.2s" onclick="openDetail('privacidade')">
+          <span class="card-icon">🔐</span>
+          <div class="card-body">
+            <div class="card-title">Privacidade & Dados</div>
+            <div class="card-sub">RGPD, riscos de vigilância e Privacy by Design</div>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card fade-in" style="--card-accent:#c0392b;animation-delay:.25s" onclick="openDetail('riscos')">
+          <span class="card-icon">⚠️</span>
+          <div class="card-body">
+            <div class="card-title">Riscos & Trade-offs</div>
+            <div class="card-sub">Desintermediação bancária e análise crítica</div>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card fade-in" style="--card-accent:#6d28d9;animation-delay:.3s" onclick="openDetail('soberania')">
+          <span class="card-icon">🇪🇺</span>
+          <div class="card-body">
+            <div class="card-title">Soberania Digital Europeia</div>
+            <div class="card-sub">Independência face a Visa, Mastercard e Alipay</div>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card fade-in" style="--card-accent:#d97706;animation-delay:.35s" onclick="openDetail('inclusao')">
+          <span class="card-icon">🤝</span>
+          <div class="card-body">
+            <div class="card-title">Inclusão Financeira</div>
+            <div class="card-sub">Tech-savvy · Cash-affine · Underbanked</div>
+          </div>
+          <span class="card-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="screen-quiz" class="screen">
+      <div class="page-header">
+        <h2>🧩 Quiz</h2>
+        <p>Testa os teus conhecimentos sobre o artigo.</p>
+      </div>
+      <div id="quiz-container"></div>
+    </div>
+
+    <!-- GLOSSARY -->
+    <div id="screen-glossary" class="screen">
+      <div class="page-header">
+        <h2>📖 Glossário</h2>
+        <p>Conceitos-chave ordenados alfabeticamente.</p>
+      </div>
+      <div class="glossary-list" id="glossary-list"></div>
+    </div>
+
+    <!-- DETAIL -->
+    <div id="screen-detail" class="screen">
+      <div id="detail-content"></div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="showScreen('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span class="nav-label">Início</span>
+      <div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" id="nav-quiz" onclick="showScreen('quiz')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 10.9 12 11.5 12 13h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.47-.45.75-1.08.75-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+      <span class="nav-label">Quiz</span>
+      <div class="nav-dot"></div>
+    </button>
+    <button class="nav-item" id="nav-glossary" onclick="showScreen('glossary')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z"/></svg>
+      <span class="nav-label">Glossário</span>
+      <div class="nav-dot"></div>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<script>
+/* ── DATA ── */
+const details = {
+  intro: {
+    icon:'🏛️', title:'Enquadramento Institucional', intro:'O papel do BCE e os fundamentos do Euro Digital',
+    sections:[
+      { h:'🎯 O que é o Euro Digital?',
+        body:`O Euro Digital é uma <strong>Moeda Digital de Banco Central (CBDC)</strong> emitida pelo BCE, concebida para facilitar o acesso, utilização e segurança dos pagamentos eletrónicos no espaço europeu.<br><br>Funcionará como as notas e moedas, mas em formato digital — via telemóvel ou cartão, de forma <strong>gratuita e inclusiva</strong>.` },
+      { h:'⚖️ Dois Objetivos do Eurosistema',
+        body:`<strong>1. Âncora dos sistemas de pagamento:</strong> manter a confiança na moeda e proteger a sua função como unidade de conta.<br><br><strong>2. Autonomia estratégica:</strong> reduzir a dependência de Visa, Mastercard, PayPal e Alipay.`,
+        highlight:'A conversão a qualquer momento de "moeda de banco comercial" para "moeda de Banco Central" cria e mantém confiança no sistema financeiro.' },
+      { h:'🗓️ Linha do Tempo',
+        timeline:[
+          {date:'2021', text:'BCE lança fase de investigação'},
+          {date:'2023', text:'Proposta de Regulamento apresentada pela Comissão Europeia'},
+          {date:'2023–2025', text:'Fase de preparação e desenvolvimento técnico'},
+          {date:'2029–2030', text:'Implementação plena prevista'},
+        ] },
+      { h:'🏗️ Modelo de Dois Níveis',
+        body:`• BCE emite e controla as regras fundamentais<br>• Bancos comerciais e PSPs distribuem o Euro Digital<br>• Intermediários desenvolvem serviços de valor acrescentado`,
+        tags:['BCE','Bancos Comerciais','PSPs','Dois Níveis'] },
+    ]
+  },
+  inovacao: {
+    icon:'💡', title:'Atitude Inovadora', intro:'Destruição criativa e inovação sistémica',
+    sections:[
+      { h:'📚 Fundamentos Teóricos',
+        body:`Baseado em <strong>Schumpeter (1942)</strong>, Silber (1983) e Lerner & Tufano (2011).<br><br>Segundo Schumpeter, a inovação opera através da <em>destruição criativa</em>: elimina modelos obsoletos e substitui-os por soluções mais eficientes.` },
+      { h:'🔬 3 Dimensões (Agur et al., 2022)',
+        body:`Para as CBDCs identificam-se três dimensões essenciais:`,
+        tags:['Dimensão Monetária','Dimensão Financeira','Dimensão Tecnológica'] },
+      { h:'🏟️ Plataforma Pública',
+        body:`O Euro Digital como plataforma pública avançada:<br><br>• Integração automática entre sistemas<br>• Pagamentos programáveis e condicionados<br>• Pagamentos offline<br>• Interoperabilidade alargada`,
+        highlight:'Esta lógica de plataforma pública representa uma rutura face ao modelo atual, onde as infraestruturas são predominantemente privadas.' },
+      { h:'💥 Destruição Criativa',
+        body:`O Euro Digital cria tensão competitiva produtiva:<br><br>• Referencial público de qualidade e segurança<br>• Pressiona incumbentes a inovar<br>• Abre novas oportunidades para intermediários<br><br>A destruição criativa é um <strong>convite à reinvenção</strong> do setor financeiro.`,
+        tags:['Schumpeter','Inovação Sistémica','Concorrência'] },
+    ]
+  },
+  privacidade: {
+    icon:'🔐', title:'Privacidade & Dados', intro:'RGPD, riscos identificados e proteção dos cidadãos',
+    sections:[
+      { h:'⚠️ Riscos de Privacidade',
+        risks:[
+          {name:'Reidentificação de dados', level:'Médio', pct:55, color:'#b8860b'},
+          {name:'Vigilância em massa', level:'Alto', pct:70, color:'#c0392b'},
+          {name:'Fugas de dados / ciberataques', level:'Alto', pct:75, color:'#c0392b'},
+          {name:'Discriminação por perfis', level:'Médio', pct:50, color:'#b8860b'},
+          {name:'Efeito de arrefecimento', level:'Médio', pct:45, color:'#b8860b'},
+        ] },
+      { h:'🛡️ Medidas de Mitigação',
+        body:`• <strong>Privacy by Design</strong> — privacidade desde a conceção<br>• <strong>Privacy by Default</strong> — configurações privadas por omissão<br>• <strong>PETs</strong> — prova de conhecimento zero<br>• Controlos de acesso e auditorias regulares`,
+        highlight:'O BCE não terá acesso à identidade dos utilizadores nem aos seus padrões de pagamento — princípio consagrado juridicamente e verificável tecnicamente.' },
+      { h:'📋 Direitos RGPD',
+        body:`Direitos dos utilizadores que o Euro Digital deve respeitar:`,
+        tags:['Acesso','Retificação','Apagamento','Limitação','Portabilidade','Oposição'] },
+      { h:'🔍 Desafio da Transparência',
+        body:`Com múltiplas entidades envolvidas surgem questões:<br><br>• Quem processa os dados?<br>• Para que finalidade?<br>• A quem dirigir pedidos de apagamento?<br><br>A implementação prática exigirá adaptações nas legislações nacionais.` },
+    ]
+  },
+  riscos: {
+    icon:'⚠️', title:'Riscos & Trade-offs', intro:'Análise crítica dos principais desafios',
+    sections:[
+      { h:'🏦 Desintermediação Bancária',
+        body:`Se os cidadãos transferirem massivamente depósitos para euros digitais, os bancos verão a sua base de financiamento reduzida, comprometendo a concessão de crédito.<br><br>Estudos (Keister & Sanches, 2023) sugerem que um limite entre <strong>3.000 e 5.000 €</strong> tornaria o impacto gerível.`,
+        highlight:'O BCE procura mitigar este risco através de limites máximos de detenção e transferência automática de saldos excedentes.' },
+      { h:'📊 Impactos Positivos vs. Riscos',
+        procon:{
+          pros:['Soberania monetária europeia','Redução de custos de pagamento','Inclusão financeira','Estímulo à inovação','Resiliência offline'],
+          cons:['Fuga de depósitos bancários','Exclusão digital','Concentração de mercado','Vulnerabilidades de cibersegurança','Tensões com o RGPD']
+        } },
+      { h:'⚖️ Assimetrias Entre Intermediários',
+        body:`Grandes bancos têm mais recursos para integrar o Euro Digital. Cooperativas e caixas agrícolas podem enfrentar dificuldades.<br><br>As políticas deverão incluir <strong>mecanismos de apoio</strong> aos intermediários de menor dimensão.`,
+        tags:['Grandes Bancos','Cooperativas','Apoio Técnico'] },
+      { h:'🌐 Cibersegurança e Soberania',
+        body:`Requisitos multidimensionais:<br>• Infraestruturas localizadas na UE<br>• Standards abertos e auditáveis<br>• Protocolos de resiliência operacional<br><br>A dependência de cloud norte-americana ou asiática representa uma vulnerabilidade estratégica.` },
+    ]
+  },
+  soberania: {
+    icon:'🇪🇺', title:'Soberania Digital Europeia', intro:'Independência monetária e estratégica',
+    sections:[
+      { h:'🌍 O Problema da Dependência',
+        body:`A dependência de infraestruturas não europeias é uma vulnerabilidade estratégica:`,
+        tags:['Visa','Mastercard','PayPal','Alipay','WeChat Pay'] },
+      { h:'💪 Resposta Estratégica',
+        body:`O Euro Digital como instrumento de soberania:<br><br>• Reforça a soberania monetária da UE<br>• Elimina dependências externas<br>• Reduz custos de transação para PMEs<br>• Facilita a internacionalização intracomunitária<br>• Contribui para o papel global do euro`,
+        highlight:'A integração eficiente entre pagamentos e gestão financeira resultará em ganhos de produtividade — vetor importante para a competitividade europeia.' },
+      { h:'🤝 Interoperabilidade',
+        body:`O Euro Digital deve ser interoperável:<br><br>• Entre sistemas nacionais da zona euro<br>• Com sistemas de países terceiros<br>• Facilitando pagamentos internacionais<br><br>Condição necessária para garantir diversidade de soluções entre os Estados-Membros.` },
+      { h:'🔒 Governação Democrática',
+        body:`A emissão de uma CBDC suscita questões legítimas sobre:<br><br>• Mecanismos de accountability<br>• Controlo parlamentar democrático<br>• Transparência nos processos de decisão<br>• Auditorias independentes` },
+    ]
+  },
+  inclusao: {
+    icon:'🤝', title:'Inclusão Financeira', intro:'Os três perfis de consumidor europeu',
+    sections:[
+      { h:'📱 Tech-Savvy (64%)',
+        body:`O grupo maioritário — já utilizam pagamentos móveis e carteiras digitais.<br><br>• Interesse crescente no Euro Digital<br>• Facilidade com carteiras digitais<br>• Prováveis early adopters`,
+        tags:['Pagamentos Móveis','Carteiras Digitais','Early Adopters'] },
+      { h:'💵 Cash-Affine (19%)',
+        body:`Preferem o numerário. A mudança depende de garantias:<br><br>• Controlo orçamental fiável<br>• Elevada privacidade face a terceiros<br>• Liquidação instantânea`,
+        highlight:'Com garantias de privacidade, este grupo pode migrar gradualmente para comportamentos tech-savvy.' },
+      { h:'🏧 Underbanked (16%)',
+        body:`Sem conta bancária nem cartão. Soluções previstas:<br><br>• Versão baseada em tokens<br>• Cartão físico de Euro Digital sem conta bancária<br>• Troca de euros digitais via ATM<br>• Apoio presencial face a face`,
+        tags:['Tokens','Cartão Físico','ATM','Inclusão'] },
+      { h:'👴 Populações Vulneráveis',
+        body:`Segundo o <strong>Eurostat (2024)</strong>, a taxa de utilização da internet entre cidadãos com 65+ anos é inferior à média europeia em vários países, incluindo <strong>Portugal</strong>.<br><br>Medidas necessárias:<br>• Programas de literacia digital e financeira<br>• Interfaces simplificadas e acessíveis<br>• Redes de apoio presencial (bancos, correios, câmaras)<br>• Numerário físico continua disponível` },
+    ]
+  }
+};
+
+const glossaryData = [
+  {term:'CBDC', def:'Central Bank Digital Currency — Moeda Digital de Banco Central emitida e garantida pelo banco central de um país.'},
+  {term:'BCE', def:'Banco Central Europeu. Responsável pela política monetária da área do euro e pela emissão do Euro Digital.'},
+  {term:'Eurosistema', def:'Composto pelo BCE e os bancos centrais nacionais dos países da área do euro.'},
+  {term:'Destruição Criativa', def:'Conceito de Schumpeter: a inovação elimina estruturas económicas obsoletas e substitui-as por novas e mais eficientes.'},
+  {term:'Desintermediação Bancária', def:'Risco de os cidadãos transferirem depósitos dos bancos comerciais para o banco central, reduzindo a capacidade de crédito.'},
+  {term:'Privacy by Design', def:'Princípio pelo qual a proteção de dados é incorporada desde o início no design de um sistema.'},
+  {term:'PETs', def:'Privacy Enhancing Technologies — Tecnologias de Melhoria da Privacidade, como a prova de conhecimento zero.'},
+  {term:'RGPD', def:'Regulamento Geral sobre a Proteção de Dados — quadro legal europeu que protege os dados pessoais dos cidadãos da UE.'},
+  {term:'Interoperabilidade', def:'Capacidade de diferentes sistemas de pagamento comunicarem e funcionarem em conjunto de forma eficaz.'},
+  {term:'Underbanked', def:'Indivíduos sem acesso a serviços bancários tradicionais — sem conta bancária nem cartão de pagamentos.'},
+  {term:'Soberania Digital', def:'Capacidade de um Estado ou bloco de controlar as suas infraestruturas digitais críticas, sem dependência externa.'},
+  {term:'Stablecoin', def:'Criptomoeda cujo valor é estabilizado relativamente a um ativo de referência, como o dólar ou o euro.'},
+  {term:'Modelo Dois Níveis', def:'Arquitetura do Euro Digital: BCE emite e controla; intermediários privados distribuem e prestam serviços.'},
+  {term:'PSP', def:'Payment Service Provider — Prestador de Serviços de Pagamento que processa transações para consumidores e comerciantes.'},
+];
+
+const quizData = [
+  {q:'Para quando está prevista a implementação plena do Euro Digital?', opts:['2025–2026','2027–2028','2029–2030','2032–2035'], correct:2, feedback:'A implementação plena está prevista para 2029–2030, após as fases de investigação e preparação.'},
+  {q:'Qual é o principal risco imediato para o sistema bancário?', opts:['Inflação descontrolada','Desintermediação bancária','Colapso do BCE','Desaparecimento do euro em papel'], correct:1, feedback:'A desintermediação bancária — migração massiva de depósitos para euros digitais — é o principal risco identificado.'},
+  {q:'Que percentagem dos consumidores estudados são "tech-savvy"?', opts:['19%','35%','64%','81%'], correct:2, feedback:'Os consumidores "tech-savvy" representam 64% das amostras — já utilizam pagamentos móveis e carteiras digitais.'},
+  {q:'O conceito de "destruição criativa" é de qual economista?', opts:['Keynes','Friedman','Schumpeter','Piketty'], correct:2, feedback:'Joseph Schumpeter (1942) cunhou a destruição criativa — inovação que elimina estruturas obsoletas por soluções mais eficientes.'},
+  {q:'Qual o limite de detenção sugerido para tornar o impacto nos depósitos gerível?', opts:['500–1.000 €','1.000–2.000 €','3.000–5.000 €','10.000–20.000 €'], correct:2, feedback:'Keister & Sanches (2023) e Brunnermeier & Niepelt (2019) sugerem que um limite entre 3.000 e 5.000 € tornaria o impacto gerível.'},
+  {q:'"Privacy by Design" significa que a privacidade é:', opts:['Adicionada após o lançamento','Incorporada desde o início no design','Opcional para os utilizadores','Gerida exclusivamente pelo BCE'], correct:1, feedback:'Privacy by Design: a proteção de dados é uma componente fundamental desde a conceção do sistema.'},
+];
+
+/* ── STATE ── */
+let currentScreen='home', prevScreen='home', quizIndex=0, quizScore=0, quizAnswered=false;
+
+/* ── FUNCTIONS ── */
+function launchApp() {
+  document.getElementById('splash').style.display='none';
+  const app = document.getElementById('app');
+  app.style.display='flex';
+  buildGlossary(); buildQuiz();
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name);
+  if(nb) nb.classList.add('active');
+  prevScreen=currentScreen; currentScreen=name;
+  document.getElementById('scroll-area').scrollTop=0;
+
+  const titles={home:'€ Euro Digital', quiz:'Quiz', glossary:'Glossário'};
+  const rights={home:'Guia', quiz:'6 questões', glossary:glossaryData.length+' termos'};
+  document.getElementById('top-title').textContent = titles[name]||name;
+  document.getElementById('top-right').innerHTML = rights[name]||'';
+  document.getElementById('top-right').onclick = null;
+}
+
+function openDetail(key) {
+  const d=details[key];
+  if(!d) return;
+  document.getElementById('detail-content').innerHTML=buildDetailHTML(d);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-detail').classList.add('active');
+  document.getElementById('scroll-area').scrollTop=0;
+  prevScreen=currentScreen; currentScreen='detail';
+
+  document.getElementById('top-title').innerHTML=`<button class="top-bar-back" onclick="goBack()">← Voltar</button>`;
+  document.getElementById('top-right').textContent=d.title.split(' ').slice(0,1).join('');
+
+  setTimeout(()=>{
+    document.querySelectorAll('.risk-bar-fill[data-pct]').forEach(el=>{
+      el.style.width=el.dataset.pct+'%';
+    });
+  },120);
+}
+
+function goBack() { showScreen('home'); }
+
+function buildDetailHTML(d) {
+  let html=`<div class="detail-header fade-in">
+    <span class="detail-icon">${d.icon}</span>
+    <div class="detail-title">${d.title}</div>
+    <div class="detail-intro">${d.intro}</div>
+  </div>
+  <div class="detail-sections">`;
+
+  d.sections.forEach((s,i)=>{
+    html+=`<div class="detail-section fade-in" style="animation-delay:${i*0.07}s">
+      <h3>${s.h}</h3>`;
+    if(s.body) html+=`<p>${s.body}</p>`;
+    if(s.highlight) html+=`<div class="highlight-box"><p>${s.highlight}</p></div>`;
+    if(s.tags) html+=`<div class="tag-list">${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+    if(s.timeline) html+=`<div class="timeline">${s.timeline.map(t=>`
+      <div class="timeline-item">
+        <div class="timeline-date">${t.date}</div>
+        <div class="timeline-text">${t.text}</div>
+      </div>`).join('')}</div>`;
+    if(s.risks) s.risks.forEach(r=>{
+      html+=`<div class="risk-meter">
+        <div class="risk-label-row">
+          <span class="risk-name">${r.name}</span>
+          <span class="risk-level" style="color:${r.color}">${r.level}</span>
+        </div>
+        <div class="risk-bar-bg">
+          <div class="risk-bar-fill" data-pct="${r.pct}" style="width:0%;background:${r.color}"></div>
+        </div>
+      </div>`;
+    });
+    if(s.procon) html+=`<div class="pro-con-grid">
+      <div class="pro-box"><div class="pc-label">✦ Positivos</div><ul>${s.procon.pros.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+      <div class="con-box"><div class="pc-label">✦ Riscos</div><ul>${s.procon.cons.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+    </div>`;
+    html+=`</div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+function buildGlossary() {
+  document.getElementById('glossary-list').innerHTML =
+    glossaryData.sort((a,b)=>a.term.localeCompare(b.term)).map(g=>`
+      <div class="glossary-item">
+        <div class="glossary-term">${g.term}</div>
+        <div class="glossary-def">${g.def}</div>
+      </div>`).join('');
+}
+
+function buildQuiz() { quizIndex=0; quizScore=0; renderQuestion(); }
+
+function renderQuestion() {
+  const el=document.getElementById('quiz-container');
+  if(quizIndex>=quizData.length) {
+    const pct=Math.round((quizScore/quizData.length)*100);
+    const msg=pct>=80?'🏆 Excelente domínio!':pct>=50?'👍 Bom resultado!':'📖 Continua a explorar!';
+    el.innerHTML=`<div class="quiz-card fade-in" style="text-align:center;padding:2rem 1.2rem">
+      <div style="font-size:3.5rem;margin-bottom:0.8rem">${pct>=80?'🥇':pct>=50?'🥈':'📚'}</div>
+      <div class="quiz-q">${msg}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;color:var(--accent);margin:0.8rem 0">${quizScore}/${quizData.length}</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.5rem">${pct}% corretas</div>
+      <button class="quiz-next-btn show" onclick="buildQuiz()">🔄 Recomeçar</button>
+    </div>`;
+    return;
+  }
+  const q=quizData[quizIndex];
+  const prog=(quizIndex/quizData.length)*100;
+  quizAnswered=false;
+  el.innerHTML=`
+    <div class="quiz-meta">
+      <span class="quiz-meta-label">Questão ${quizIndex+1} de ${quizData.length}</span>
+      <span class="quiz-meta-score">✓ ${quizScore} corretas</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
+    <div class="quiz-card fade-in">
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-options" id="quiz-opts">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+      <button class="quiz-next-btn" id="quiz-next" onclick="nextQ()">Próxima →</button>
+    </div>`;
+}
+
+function answerQuiz(idx) {
+  if(quizAnswered) return;
+  quizAnswered=true;
+  const q=quizData[quizIndex];
+  document.querySelectorAll('.quiz-opt').forEach((o,i)=>{
+    o.disabled=true;
+    if(i===q.correct) o.classList.add('correct');
+    if(i===idx && idx!==q.correct) o.classList.add('wrong');
+  });
+  const fb=document.getElementById('quiz-fb');
+  if(idx===q.correct){ quizScore++; fb.textContent='✓ Correto! '+q.feedback; fb.className='quiz-feedback show ok'; }
+  else { fb.textContent='✗ Incorreto. '+q.feedback; fb.className='quiz-feedback show fail'; }
+  document.getElementById('quiz-next').className='quiz-next-btn show';
+}
+
+function nextQ() { quizIndex++; renderQuestion(); }
+</script>
+</body>
+</html>
